@@ -308,6 +308,30 @@ public class PlatformService {
    if (remoteName == null) return false;
    return "open".equalsIgnoreCase(evolution.getStatus(remoteName).state());
  }
+ public PlatformAccount contaParaEnvio(Long id) {
+   var conta = account(id);
+   if (!active(conta)) throw error(402, "A conta precisa estar ativa para enviar notificações.");
+   return conta;
+ }
+ public String remetenteWhatsApp(PlatformAccount conta, Long id) {
+   if (id == null) throw error(400, "Selecione um WhatsApp da empresa.");
+   var remetente = ownedInstance(conta, id);
+   if (instances.findByContaIdOrderByIdAsc(conta.getId()).stream().limit(plans.whatsappLimit(conta))
+       .noneMatch(instancia -> instancia.getId().equals(id))) {
+     throw error(402, "Este WhatsApp está fora do limite do plano.");
+   }
+   return remetente.getRemoteName();
+ }
+ public PlatformMailbox gmailParaEnvio(PlatformAccount conta, Long id) {
+   if (id == null) throw error(400, "Selecione um e-mail da empresa.");
+   var caixa = mailboxes.findByIdAndContaId(id, conta.getId())
+       .filter(PlatformMailbox::isVerified).orElseThrow(() -> error(404, "E-mail não encontrado."));
+   if (mailboxes.findByContaIdOrderByIdAsc(conta.getId()).stream().limit(plans.gmailLimit(conta))
+       .noneMatch(contaEmail -> contaEmail.getId().equals(id))) {
+     throw error(402, "Este e-mail está fora do limite do plano.");
+   }
+   return caixa;
+ }
  public PlatformInstance internalWhatsAppSender(Long id) {
    requireOperator();
    return ownedInstance(internalAccountForOperation(), id);

@@ -60,6 +60,7 @@ public class SecurityConfig {
                     .requestMatchers("/api/platform/**").hasAnyRole(ROLE_ADMINISTRADOR, "CLIENTE", "USUARIO")
                     .requestMatchers("/api/portal/**").hasRole("CLIENTE")
                     .requestMatchers(IntegrationKeyFilter.ENTRADA).permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/integracoes/contemplados-empresa").permitAll()
                     .requestMatchers("/api/configuracoes/**", "/api/integracoes/whatsapp/**").hasAuthority(JwtAuthenticationFilter.ADMIN_GLOBAL)
                     .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                     .requestMatchers("/api/usuarios", "/api/usuarios/**").hasAuthority(JwtAuthenticationFilter.ADMIN_GLOBAL)
